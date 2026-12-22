@@ -9,6 +9,7 @@ import {
 import { createHash } from "crypto";
 import { todayKST } from "@/lib/format";
 import { appHost } from "@/lib/utils";
+import { isBotRequest } from "@/lib/bot";
 import type { Site } from "@/lib/site-service";
 
 export const runtime = "nodejs";
@@ -80,7 +81,8 @@ async function recordHit(request: NextRequest, site: Site, slug: string): Promis
   const referer = request.headers.get("referer") || null;
   const nowKST = new Date(Date.now() + 9 * 60 * 60 * 1000);
 
-  await bufferHit({
+  // 로봇·데이터센터 요청은 세지 않는다. 아래 인증(verify)은 그대로 둔다.
+  if (!isBotRequest(request.headers)) await bufferHit({
     siteId: site.id,
     ipHash,
     country: request.headers.get("x-vercel-ip-country") || null,
